@@ -14,14 +14,14 @@
     background: { src: "skin/bg.webp", w: 1152, h: 2047, rim: 0.31 } // rim：顶棚花边下沿在图里的高度比例
   };
   var HUES = [0, -28, 26, 150, -60, 58, 200, 100, -100, 170]; // 同一匹马换色
-  var MAX = 10;            // 一圈最多几匹马，多出来的书留在列表里
+  var SLOTS = 6;           // 一圈同时最多几匹马。书更多时，转到背面的马会换驮下一本书，所有书轮流出场
   var MODE_KEY = "marginalia-shelf";
   var HINT_IDLE = "挑一匹马，或拖着转";
 
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var TAU = Math.PI * 2, FRONT = Math.PI / 2;
   var stage, scene, ring, card, toc, scissors, flower, hint, toast, stubEl, switchBtn, countEl, prevBtn, nextBtn;
-  var items = [], sig = "", angle = 0.6, target = null, picked = null, busy = false, running = false;
+  var books = [], slots = [], N = 0, K = 0, sig = "", angle = 0.6, target = null, picked = null, busy = false, running = false;
   var baseSpeed = calm ? 0 : 0.22, vel = baseSpeed, dragging = false, moved = 0, lastX = 0, swallow = false, pressed = false;
   var W = 0, H = 0, cx = 0, cy = 0, rx = 0, ry = 0, topY = 0, hs = 80, last = 0, countToken = 0, tocData = null;
 
@@ -86,9 +86,9 @@
     $("czList").addEventListener("click", function () { setMode("list"); });
     $("czAdd").addEventListener("click", function () { var f = document.getElementById("fileInput"); if (f) f.click(); });
     $("czCardX").addEventListener("click", unpick);
-    $("czOpen").addEventListener("click", function () { if (picked !== null) openBook(items[picked].book.id); });
-    $("czNotes").addEventListener("click", function () { if (picked !== null) openDetail(items[picked].book.id); });
-    $("czMore").addEventListener("click", function (e) { if (picked !== null) showCtxMenu(items[picked].book.id, e); });
+    $("czOpen").addEventListener("click", function () { if (picked !== null) openBook(books[picked].id); });
+    $("czNotes").addEventListener("click", function () { if (picked !== null) openDetail(books[picked].id); });
+    $("czMore").addEventListener("click", function (e) { if (picked !== null) showCtxMenu(books[picked].id, e); });
     $("czTocX").addEventListener("click", function () { closeToc(); });
     scissors.addEventListener("click", cut);
     flower.addEventListener("click", function () { if (toc.hidden) say("这朵花要用剪刀剪。先挑马，再点右下角的剪刀。"); });
@@ -127,20 +127,29 @@
     window.addEventListener("resize", function () { if (!stage.hidden) measure(); });
   }
 
+  function setBook(slot, bi) {
+    var b = books[bi];
+    slot.bi = bi;
+    slot.el.setAttribute("aria-label", "《" + b.title + "》");
+    slot.tag.textContent = b.title;
+    slot.body.style.filter = "hue-rotate(" + hueOf(b.id) + "deg) drop-shadow(0 0 10px rgba(245,240,255,.55))";
+  }
   function build(list) {
-    ring.textContent = ""; items = [];
-    list.forEach(function (b, i) {
-      var pole = el("div", "cz-pole");
-      var h = el("button", "cz-horse"); h.type = "button"; h.setAttribute("aria-label", "《" + b.title + "》");
-      var body = el("img"); body.alt = ""; body.draggable = false; body.src = ART.horse.src;
-      body.style.filter = "hue-rotate(" + hueOf(b.id) + "deg) drop-shadow(0 0 10px rgba(245,240,255,.55))";
-      var tag = el("span", "cz-tag"); tag.textContent = b.title;
-      h.appendChild(body); h.appendChild(tag);
-      h.addEventListener("click", function (e) { e.stopPropagation(); if (swallow) { swallow = false; return; } pick(i); });
-      ring.appendChild(pole); ring.appendChild(h);
-      items.push({ book: b, el: h, pole: pole, body: body, tag: tag });
-    });
-    prevBtn.hidden = nextBtn.hidden = list.length < 2;
+    ring.textContent = ""; slots = []; books = list; N = list.length; K = Math.min(N, SLOTS);
+    for (var j = 0; j < K; j++) {
+      (function () {
+        var pole = el("div", "cz-pole");
+        var h = el("button", "cz-horse"); h.type = "button";
+        var body = el("img"); body.alt = ""; body.draggable = false; body.src = ART.horse.src;
+        var tag = el("span", "cz-tag");
+        h.appendChild(body); h.appendChild(tag);
+        var slot = { el: h, pole: pole, body: body, tag: tag, m: null, bi: -1 };
+        h.addEventListener("click", function (e) { e.stopPropagation(); if (swallow) { swallow = false; return; } pickAt(slot.m, slot.bi); });
+        ring.appendChild(pole); ring.appendChild(h);
+        slots.push(slot);
+      })();
+    }
+    prevBtn.hidden = nextBtn.hidden = N < 2;
   }
 
   function measure() {
@@ -162,23 +171,30 @@
     stubEl.style.transform = "translate(" + (kx - c.knot[0] * w) + "px," + (ky - c.knot[1] * h) + "px) rotate(" + c.tilt + "deg)";
   }
 
+  // 把书想成排在一条无限长的队伍上，第 m 位的角度是 angle + m*step，驮的是第 (m mod N) 本书。
+  // 只画离正面最近的 K 位；一匹马转过正后方时换成队伍里的下一本，所以书再多也只有 K 匹同时出场。
   function place(t) {
-    var n = items.length; if (!n) return;
-    var stepA = TAU / n, i, it, th, depth, near, x, y, s, bob, back;
-    for (i = 0; i < n; i++) {
-      it = items[i]; th = angle + i * stepA; depth = Math.sin(th); near = (depth + 1) / 2;
-      bob = calm ? 0 : Math.sin(t * 0.002 + i * 1.7) * 7;
+    if (!K) return;
+    var stepA = TAU / K, mf = (FRONT - angle) / stepA, first = Math.floor(mf - K / 2) + 1, m, slot, bi, th, depth, near, x, y, s, bob, back, fade;
+    for (m = first; m < first + K; m++) {
+      slot = slots[((m % K) + K) % K]; bi = ((m % N) + N) % N;
+      if (slot.m !== m || slot.bi !== bi) { slot.m = m; setBook(slot, bi); }
+      th = angle + m * stepA; depth = Math.sin(th); near = (depth + 1) / 2;
+      bob = calm ? 0 : Math.sin(t * 0.002 + m * 1.7) * 7;
       x = cx + rx * Math.cos(th); y = cy + ry * depth + bob; s = 0.56 + 0.44 * near;
-      it.el.style.transform = "translate(" + x + "px," + y + "px) scale(" + s + ")";
-      it.el.style.zIndex = String(100 + Math.round(depth * 90));
-      it.el.style.opacity = String(0.5 + 0.5 * near);
+      fade = N > K ? Math.max(0, Math.min(1, (Math.PI - Math.abs(th - FRONT)) / (stepA * 0.45))) : 1;
+      slot.el.style.transform = "translate(" + x + "px," + y + "px) scale(" + s + ")";
+      slot.el.style.zIndex = String(100 + Math.round(depth * 90));
+      slot.el.style.opacity = String((0.5 + 0.5 * near) * fade);
+      slot.el.style.pointerEvents = fade < 0.5 ? "none" : "";
+      slot.el.classList.toggle("is-picked", picked !== null && bi === picked);
       back = depth < 0;
-      it.body.style.transform = ((ART.horse.faces === "left") ? back : !back) ? "scaleX(-1)" : "";
-      it.tag.style.opacity = (n === 1 || near > 0.62) ? "1" : "0";
-      it.pole.style.height = Math.max(0, y + hs * 0.52 * s - topY) + "px";
-      it.pole.style.transform = "translate(" + x + "px," + topY + "px) scaleX(" + s + ")";
-      it.pole.style.zIndex = String(99 + Math.round(depth * 90));
-      it.pole.style.opacity = String(0.35 + 0.6 * near);
+      slot.body.style.transform = ((ART.horse.faces === "left") ? back : !back) ? "scaleX(-1)" : "";
+      slot.tag.style.opacity = (K === 1 || near > 0.62) ? "1" : "0";
+      slot.pole.style.height = Math.max(0, y + hs * 0.52 * s - topY) + "px";
+      slot.pole.style.transform = "translate(" + x + "px," + topY + "px) scaleX(" + s + ")";
+      slot.pole.style.zIndex = String(99 + Math.round(depth * 90));
+      slot.pole.style.opacity = String((0.35 + 0.6 * near) * fade);
     }
   }
 
@@ -200,17 +216,13 @@
   function start() { if (running) return; running = true; last = 0; measure(); requestAnimationFrame(frame); }
   function stop() { running = false; }
 
-  function aimAt(i) {
-    var want = FRONT - i * (TAU / items.length);
-    var diff = ((want - angle) % TAU + TAU + Math.PI) % TAU - Math.PI;
-    target = angle + diff;
+  function frontM() { return Math.round((FRONT - angle) / (TAU / K)); }
+  function frontBook() { return ((frontM() % N) + N) % N; }
+  function step(d) {
+    if (busy || !K) return;
+    var m = (target !== null ? Math.round((FRONT - target) / (TAU / K)) : frontM()) + d;
+    pickAt(m, ((m % N) + N) % N);
   }
-  function frontIndex() {
-    var n = items.length, best = 0, bestV = -2, i, v;
-    for (i = 0; i < n; i++) { v = Math.sin(angle + i * TAU / n); if (v > bestV) { bestV = v; best = i; } }
-    return best;
-  }
-  function step(d) { if (busy || !items.length) return; var n = items.length; pick(((picked === null ? frontIndex() : picked) + d + n) % n); }
 
   function fillCard(b) {
     var total = b.page_count || 0, page = (b.progress && b.progress.page) || 1;
@@ -220,12 +232,11 @@
     document.getElementById("czBar").style.width = Math.max(2, pct) + "%";
   }
 
-  function pick(i) {
-    if (busy || !items[i]) return;
+  function pickAt(m, bi) {
+    if (busy || !books[bi]) return;
     closeToc(true);
-    picked = i; aimAt(i);
-    items.forEach(function (it, k) { it.el.classList.toggle("is-picked", k === i); });
-    var b = items[i].book, amo = document.getElementById("czAmo"), luc = document.getElementById("czLuc");
+    picked = bi; target = FRONT - m * (TAU / K);
+    var b = books[bi], amo = document.getElementById("czAmo"), luc = document.getElementById("czLuc");
     fillCard(b);
     amo.textContent = luc.textContent = "…";
     var token = ++countToken;
@@ -244,11 +255,14 @@
     if (busy) return;
     closeToc(true);
     picked = null; target = null; vel = 0; countToken++;
-    items.forEach(function (it) { it.el.classList.remove("is-picked"); });
     card.hidden = true; scissors.classList.remove("ready", "is-open");
-    hint.textContent = items.length ? HINT_IDLE : "书架是空的，点右上角放书";
+    hint.textContent = idleHint();
   }
 
+  function idleHint() {
+    if (!N) return "书架是空的，点右上角放书";
+    return N > K ? "拖着转，后面还有 " + (N - K) + " 本" : HINT_IDLE;
+  }
   function say(msg) {
     toast.textContent = msg; toast.classList.add("on");
     clearTimeout(say.t); say.t = setTimeout(function () { toast.classList.remove("on"); }, 2600);
@@ -280,7 +294,7 @@
   }
 
   function openToc() {
-    var b = items[picked].book, list = document.getElementById("czTocList");
+    var b = books[picked], list = document.getElementById("czTocList");
     document.getElementById("czTocTitle").textContent = "《" + b.title + "》";
     list.textContent = "";
     var old = toc.querySelector("p"); if (old) old.remove();
@@ -301,7 +315,7 @@
     if (!toc || toc.hidden) return;
     toc.hidden = true;
     flower.classList.remove("cut");
-    hint.textContent = picked === null ? HINT_IDLE : "点剪刀，剪开目录";
+    hint.textContent = picked === null ? idleHint() : "点剪刀，剪开目录";
     if (!quiet && !calm) { flower.classList.add("regrow"); setTimeout(function () { flower.classList.remove("regrow"); }, 500); }
   }
 
@@ -313,7 +327,7 @@
       say("先挑一匹马，剪刀才知道剪哪本的目录。"); return;
     }
     busy = true;
-    var book = items[picked].book;
+    var book = books[picked];
     var fetching = api("/books/" + book.id + "/toc").then(function (t) { tocData = t || []; }).catch(function () { tocData = null; });
     // 让两片刀尖正好夹住花顶上那截缎带
     var sr = scissors.getBoundingClientRect(), fr = flower.getBoundingClientRect(), st = scene.getBoundingClientRect();
@@ -334,21 +348,20 @@
 
   // 书架内容变了才重新排马；只是进度变了就原地更新
   function sync() {
-    var all = state.books || [], list = all.slice(0, MAX);
-    var s = list.map(function (b) { return b.id + "|" + b.title; }).join("\n");
+    var all = state.books || [];
+    var s = all.map(function (b) { return b.id + "|" + b.title; }).join("\n");
     if (s !== sig) {
       sig = s; busy = false;
       card.hidden = true; toc.hidden = true; flower.classList.remove("cut");
       picked = null; target = null; scissors.classList.remove("ready", "is-open"); scissors.style.transform = "";
-      build(list);
+      build(all.slice());
     } else {
-      list.forEach(function (b, i) { if (items[i]) items[i].book = b; });
-      if (picked !== null && items[picked]) fillCard(items[picked].book);
+      books = all.slice();
+      if (picked !== null && books[picked]) fillCard(books[picked]);
     }
-    countEl.textContent = all.length ? " · " + all.length + " 本" : "";
+    countEl.textContent = N ? " · " + N + " 本" : "";
     if (state.loading) hint.textContent = "正在整理书架…";
-    else if (!all.length) hint.textContent = "书架是空的，点右上角放书";
-    else if (picked === null) hint.textContent = all.length > MAX ? "这里是最近读的 " + MAX + " 本，其余在列表里" : HINT_IDLE;
+    else if (picked === null) hint.textContent = idleHint();
   }
 
   var original = render;
@@ -360,7 +373,7 @@
     stage.hidden = !on;
     switchBtn.hidden = !(shelf && !on);
     if (on) { sync(); start(); }
-    else { stop(); if (picked !== null && !busy) { card.hidden = true; toc.hidden = true; flower.classList.remove("cut"); picked = null; target = null; scissors.classList.remove("ready", "is-open"); items.forEach(function (it) { it.el.classList.remove("is-picked"); }); } }
+    else { stop(); if (picked !== null && !busy) { card.hidden = true; toc.hidden = true; flower.classList.remove("cut"); picked = null; target = null; scissors.classList.remove("ready", "is-open"); } }
   };
   render();
 })();
