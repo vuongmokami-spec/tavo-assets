@@ -1,0 +1,112 @@
+/* 旋转木马书房：首页的皮。只管书架那一页，读书页不受影响。
+   想换回原来的列表：点右上角"列表"；想整个拆掉：删掉 index.html 里引用 carousel.css / carousel.js 的两行。 */
+.cz-stage{
+  --night:#17123c; --night-2:#2a2169; --lilac:#b9a7ff; --pink:#f6b8e0; --moon:#f5f0ff; --gold:#f0d58a;
+  --ink:#2a2350; --ink-soft:#6a6296;
+  --cz-display:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  --cz-body:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;background:var(--night);color:var(--moon);
+  font-family:var(--cz-body);font-size:14px;line-height:1.5;
+}
+.cz-stage[hidden]{display:none}
+body.cz-on{overflow:hidden;background:#17123c}
+body.cz-on #app{position:fixed;left:-200vw;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+body.cz-on .night-toggle{display:none}
+.ctx-menu{z-index:120}
+.cz-stage button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.cz-stage button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.cz-scene{position:relative;height:100%;max-width:520px;margin:0 auto;overflow:hidden;
+  background:var(--night) center top/cover no-repeat;touch-action:none;-webkit-user-select:none;user-select:none}
+
+.cz-top{position:absolute;left:0;right:0;top:0;z-index:500;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 0}
+.cz-title{padding:5px 14px;border-radius:999px;background:rgba(23,18,60,.74);font-family:var(--cz-display);font-size:17px;font-weight:600;letter-spacing:.06em;white-space:nowrap}
+.cz-title small{margin-left:8px;font:400 12px var(--cz-body);color:var(--lilac);letter-spacing:0}
+.cz-top-actions{display:flex;gap:8px}
+.cz-pill{padding:6px 12px;border:1px solid rgba(245,240,255,.5);border-radius:999px;background:rgba(23,18,60,.7);font-size:13px;cursor:pointer;white-space:nowrap}
+.cz-turn{position:absolute;top:36%;z-index:450;width:36px;height:36px;border-radius:50%;border:1px solid rgba(245,240,255,.4);background:rgba(23,18,60,.45);cursor:pointer;font-size:18px;line-height:1}
+.cz-turn.prev{left:6px}.cz-turn.next{right:6px}
+.cz-turn[hidden]{display:none}
+
+.cz-prop{position:absolute;right:0;bottom:92px;z-index:5;height:min(31%,260px);pointer-events:none;
+  filter:drop-shadow(0 0 16px rgba(185,167,255,.5));animation:cz-sway 6s ease-in-out infinite;transform-origin:50% 100%}
+.cz-prop img{height:100%;display:block}
+@keyframes cz-sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+
+.cz-pole{position:absolute;left:0;top:0;width:4px;margin-left:-2px;border-radius:2px;transform-origin:50% 0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,var(--pink) 0 8px,var(--moon) 8px 16px)}
+.cz-horse{position:absolute;left:0;top:0;width:var(--cz-hw);height:var(--cz-hs);margin:calc(var(--cz-hs)/-2) 0 0 calc(var(--cz-hw)/-2);
+  padding:0;border:0;background:none;cursor:pointer;line-height:1;will-change:transform}
+.cz-horse img{width:100%;height:100%;object-fit:contain;display:block}
+.cz-tag{position:absolute;left:50%;top:96%;transform:translateX(-50%);max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:2px 9px;border-radius:999px;background:rgba(245,240,255,.94);color:var(--ink);font:600 12px/1.5 var(--cz-display);letter-spacing:.03em;transition:opacity .2s}
+.cz-horse.is-picked{filter:drop-shadow(0 0 5px var(--gold)) drop-shadow(0 0 18px var(--gold))}
+.cz-horse.is-picked .cz-tag{background:var(--gold)}
+
+.cz-card{position:absolute;left:16px;right:16px;bottom:110px;z-index:600;padding:16px 16px 14px;border-radius:6px 6px 18px 18px;background:var(--moon);color:var(--ink);
+  box-shadow:0 14px 40px rgba(10,6,40,.55);animation:cz-pop .32s cubic-bezier(.2,1.3,.4,1)}
+.cz-card::before{content:"";position:absolute;left:0;right:0;top:-11px;height:12px;
+  background:radial-gradient(circle at 10px 12px,var(--moon) 9.5px,transparent 10.5px) 0 0/20px 12px repeat-x}
+.cz-card[hidden],.cz-toc[hidden]{display:none}
+@keyframes cz-pop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.cz-card h2{margin:0 34px 4px 0;font:600 19px/1.35 var(--cz-display);color:var(--ink)}
+.cz-card .cz-meta{margin:0 0 10px;font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.cz-bar{height:8px;border-radius:999px;background:#e2dbfb;overflow:hidden}
+.cz-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--lilac),var(--pink))}
+.cz-counts{display:flex;gap:16px;margin:10px 0 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.cz-counts span{display:inline-flex;align-items:center;gap:6px}
+.cz-dot{width:10px;height:10px;border-radius:50%}.cz-dot.amo{background:#58b79a}.cz-dot.luc{background:#d99a3a}
+.cz-row{display:flex;gap:10px}
+.cz-row button{flex:1;padding:10px 12px;border-radius:999px;cursor:pointer;font-size:14px}
+.cz-row .cz-primary{flex:1.4;border:0;background:var(--ink);color:var(--moon)}
+.cz-row .cz-ghost{border:1px solid #c9c0f0;background:transparent;color:var(--ink)}
+.cz-row .cz-more{flex:none;width:42px;padding:10px 0;border:1px solid #c9c0f0;background:transparent;color:var(--ink)}
+.cz-x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:1px solid #c9c0f0;background:none;color:var(--ink);cursor:pointer;line-height:1}
+
+.cz-stub{position:absolute;left:0;top:0;z-index:705;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(23,18,60,.45))}
+.cz-flower,.cz-scissors{position:absolute;z-index:650;padding:0;border:0;background:none;cursor:pointer;line-height:0}
+.cz-flower{left:34px;bottom:6px;width:52px;height:78px;transform-origin:50% 0}
+.cz-flower img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(23,18,60,.45))}
+.cz-flower.cut{transition:transform .6s cubic-bezier(.5,0,.9,.6),opacity .6s;transform:translateY(120px) rotate(95deg);opacity:0;pointer-events:none}
+.cz-flower.regrow{animation:cz-regrow .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes cz-regrow{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.cz-scissors{right:8px;bottom:10px;width:84px;height:78px;opacity:.92;transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+.cz-frames{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 3px 7px rgba(23,18,60,.7))}
+.cz-frames img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+.cz-frames .f-open{opacity:0}
+.cz-scissors.is-open .f-open{opacity:1}
+.cz-scissors.is-open .f-closed{opacity:0}
+.cz-scissors.ready .cz-frames{animation:cz-glow 1.6s ease-in-out infinite}
+.cz-scissors.nope{animation:cz-nope .3s linear}
+@keyframes cz-glow{0%,100%{filter:drop-shadow(0 0 4px var(--gold))}50%{filter:drop-shadow(0 0 16px var(--gold))}}
+@keyframes cz-nope{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
+.cz-spark{position:absolute;z-index:660;font-size:18px;line-height:1;pointer-events:none;animation:cz-spark .6s ease-out forwards}
+@keyframes cz-spark{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3)}}
+.cz-hint{position:absolute;left:94px;right:98px;bottom:26px;z-index:630;margin:0;padding:6px 10px;border-radius:14px;background:rgba(23,18,60,.72);
+  text-align:center;font-size:13px;line-height:1.5;color:var(--moon)}
+
+.cz-toc{position:absolute;left:12px;bottom:110px;z-index:700;width:min(88%,350px);max-height:58%;display:flex;flex-direction:column;
+  padding:14px 14px 30px;border-radius:16px 16px 16px 4px;background:var(--moon);color:var(--ink);box-shadow:0 16px 44px rgba(10,6,40,.6);
+  transform-origin:0 100%;animation:cz-unroll .42s cubic-bezier(.2,1.2,.4,1)}
+@keyframes cz-unroll{from{opacity:0;transform:scale(.12,.06) rotate(-10deg)}to{opacity:1;transform:none}}
+.cz-toc header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.cz-toc h3{margin:0;font:600 15px/1.4 var(--cz-display);color:var(--ink)}
+.cz-toc h3 small{display:block;font:400 12px var(--cz-body);color:var(--ink-soft)}
+.cz-toc .cz-x{position:static;flex:none}
+.cz-toc ol{margin:0;padding:0;list-style:none;overflow-y:auto;touch-action:pan-y;border-top:1px dashed #cfc6f3}
+.cz-toc li button{display:block;width:100%;padding:10px 4px;border:0;border-bottom:1px dashed #cfc6f3;background:none;color:var(--ink);text-align:left;font:14px/1.45 var(--cz-display);cursor:pointer}
+.cz-toc li.l1 button{padding-left:18px;font-size:13.5px}
+.cz-toc li.l2 button{padding-left:32px;font-size:13px;color:var(--ink-soft)}
+.cz-toc p{margin:10px 4px;font-size:13.5px;color:var(--ink-soft)}
+.cz-toast{position:absolute;left:50%;top:64px;z-index:800;max-width:84%;transform:translateX(-50%);padding:8px 14px;border-radius:12px;background:rgba(23,18,60,.92);
+  border:1px solid rgba(185,167,255,.6);font-size:13px;line-height:1.5;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.cz-toast.on{opacity:1}
+
+/* 列表模式下，回到木马的小按钮 */
+.cz-switch{position:fixed;left:14px;bottom:16px;z-index:45;padding:8px 14px;border:1px solid var(--rule,#c9c0f0);border-radius:999px;
+  background:var(--bg,#fff);color:var(--ink2,#444);font:13px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.cz-switch[hidden]{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  .cz-stage *,.cz-stage *::before,.cz-stage *::after{animation:none!important;transition:none!important}
+}
