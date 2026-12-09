@@ -1,0 +1,85 @@
+/* 书房的皮：读书页、批注页、列表页的配色和小装饰。跟木马首页同一个世界——月白的纸、夜紫的天、蕾丝和缎带。
+   只改颜色、字体和几处装饰，不改任何功能。撤掉：删掉 index.html 里引用 skin.css 的那一行。 */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap");
+
+/* 白天：月白色的纸，靛紫色的字。阿茉的笔是粉色，Lucien 的笔是金色。 */
+:root{
+  --bg:#f4f0fb; --bg-deep:#eae4f6; --surface:#fcfaff; --surface2:#eee8f9; --surface3:#ddd4f0;
+  --ink1:#241d47; --ink2:#3f3668; --ink3:#6b6396; --ink4:#a9a1cb;
+  --accent:#b07a2a; --accent-soft:rgba(176,122,42,.12); --accent-deep:#8a5c16;
+  --jade:#c4528e; --jade-soft:rgba(196,82,142,.12);
+  --vermillion:#a8324a;
+  --border:rgba(36,29,71,.14); --border-soft:rgba(36,29,71,.08); --border-strong:rgba(36,29,71,.30); --rule:rgba(36,29,71,.5);
+  --hl-butter:rgba(236,110,168,.20); --hl-butter-strong:rgba(236,110,168,.36);
+  --hl-claude:rgba(226,172,70,.28); --hl-claude-strong:rgba(226,172,70,.46);
+  --font-display:'Cormorant Garamond','Noto Serif SC','Source Han Serif SC','Songti SC','SimSun',serif;
+  --radius:10px;
+  --sk-lace:#fcfaff; --sk-glow:rgba(185,167,255,.35);
+}
+/* 夜里：和木马首页一样的夜紫色，字是月白，金色和粉色都调亮一档。 */
+.night-mode{
+  --bg:#17123c; --bg-deep:#120e30; --surface:#211a52; --surface2:#2a2264; --surface3:#372d7c;
+  --ink1:#efe9ff; --ink2:#d2c9f5; --ink3:#9c92cf; --ink4:#655c9a;
+  --accent:#f0d58a; --accent-soft:rgba(240,213,138,.14); --accent-deep:#d6b560;
+  --jade:#f6a8d4; --jade-soft:rgba(246,168,212,.16);
+  --vermillion:#ff8fa3;
+  --border:rgba(185,167,255,.28); --border-soft:rgba(185,167,255,.16); --border-strong:rgba(185,167,255,.5); --rule:rgba(185,167,255,.45);
+  --hl-butter:rgba(246,168,212,.24); --hl-butter-strong:rgba(246,168,212,.42);
+  --hl-claude:rgba(240,213,138,.22); --hl-claude-strong:rgba(240,213,138,.40);
+  --sk-lace:#211a52; --sk-glow:rgba(185,167,255,.22);
+}
+
+/* 纸面：顶上一点点紫色的光，像从木马顶棚漏下来的 */
+body{background:radial-gradient(120% 420px at 50% -120px,var(--sk-glow),transparent 70%) no-repeat,var(--bg);font-variant-numeric:lining-nums}
+::selection{background:rgba(196,82,142,.24)}
+.night-mode ::selection{background:rgba(246,168,212,.30)}
+
+/* 顶栏和进度条 */
+.reader-topbar{border-bottom:0;box-shadow:0 6px 18px rgba(36,29,71,.06)}
+.reader-topbar-title{font-weight:600;letter-spacing:.04em}
+.reader-progress{height:4px;background:transparent;position:relative;z-index:21}
+.reader-progress-fill{background:linear-gradient(90deg,#b9a7ff,#f6b8e0);border-radius:0 4px 4px 0}
+
+/* 正文：行距松一点，段落号淡一点 */
+.para-text{line-height:1.95;letter-spacing:.01em}
+.para-id{opacity:.45}
+.paragraph.has-butter,.paragraph.has-claude,.paragraph.has-both,.paragraph.bookmarked{border-left-width:3px;border-radius:2px}
+mark.hl{border-radius:4px 4px 0 0;padding:2px 1px;color:inherit}
+/* 划线：淡淡一层底色，加一道实色的下划线，夜里也分得清是谁的笔 */
+mark.hl-butter{box-shadow:inset 0 -2px 0 var(--jade)}
+mark.hl-claude{box-shadow:inset 0 -2px 0 var(--accent)}
+mark.hl-both{box-shadow:inset 0 -2px 0 var(--accent),inset 0 -4px 0 var(--jade)}
+
+/* 书签：右上角别一个蝴蝶结 */
+.bookmark-ribbon{top:52px;right:8px;width:34px;height:64px;background:url(skin/ribbon-stub.webp) center/contain no-repeat;
+  filter:drop-shadow(0 3px 5px rgba(36,29,71,.3))}
+.bookmark-ribbon svg{display:none}
+
+/* 底栏：磨砂的月白，按钮换成中文，目录是一把小剪刀 */
+.reader-bottombar{background:rgba(252,250,255,.88);border-top:0;box-shadow:0 -6px 18px rgba(36,29,71,.07)}
+.night-mode .reader-bottombar{background:rgba(33,26,82,.9)}
+.reader-bottombar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:8px;pointer-events:none;
+  background:radial-gradient(circle at 8px 8px,rgba(252,250,255,.88) 7.5px,transparent 8.2px) 0 0/16px 8px repeat-x}
+.night-mode .reader-bottombar::before{background-image:radial-gradient(circle at 8px 8px,rgba(33,26,82,.9) 7.5px,transparent 8.2px)}
+.page-slider{height:4px;border-radius:4px;background:linear-gradient(90deg,#b9a7ff,#f6b8e0)}
+.page-slider::-webkit-slider-thumb{background:var(--accent);border:2px solid var(--surface);box-shadow:0 1px 4px rgba(36,29,71,.3)}
+.page-slider::-moz-range-thumb{background:var(--accent);border:2px solid var(--surface)}
+.bottombar-btn-label{font-size:0;letter-spacing:0}
+.bottombar-btn-label::after{font:11px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.08em}
+.bottombar-btn[title="Contents"] .bottombar-btn-label::after{content:"目录"}
+.bottombar-btn[title="Annotations"] .bottombar-btn-label::after{content:"批注"}
+.bottombar-btn[title="Vocab"] .bottombar-btn-label::after{content:"生词"}
+.bottombar-btn[title="Font size"] .bottombar-btn-label::after{content:"字号"}
+.bottombar-btn[title="Bookmark"] .bottombar-btn-label::after{content:"书签"}
+.bottombar-btn[title="Contents"] svg{visibility:hidden}
+.bottombar-btn[title="Contents"]{position:relative}
+.bottombar-btn[title="Contents"]::before{content:"";position:absolute;left:50%;top:2px;width:26px;height:24px;transform:translateX(-50%);
+  background:url(skin/scissors-closed.webp) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(36,29,71,.35))}
+
+/* 卡片、面板、弹窗：圆角大一点，边线换成淡紫 */
+.book-card,.annot-panel,.toc-panel,.fontsize-panel,.dialog-box,.ctx-menu,.sel-toolbar,.search-panel{border-radius:14px}
+.annot-panel{border-radius:18px 18px 0 0}
+.toc-panel{box-shadow:0 -10px 30px rgba(36,29,71,.16)}
+.book-card{box-shadow:0 2px 10px rgba(36,29,71,.05)}
+.book-card-bar-fill{background:linear-gradient(90deg,#b9a7ff,#f6b8e0)}
+.page-title{letter-spacing:.02em}
