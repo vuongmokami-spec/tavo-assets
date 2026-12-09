@@ -16,7 +16,6 @@
   var HUES = [0, -28, 26, 150, -60, 58, 200, 100, -100, 170]; // 同一匹马换色
   var SLOTS = 6;           // 一圈同时最多几匹马。书更多时，转到背面的马会换驮下一本书，所有书轮流出场
   var MODE_KEY = "marginalia-shelf";
-  var HINT_IDLE = "挑一匹马，或拖着转";
 
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var TAU = Math.PI * 2, FRONT = Math.PI / 2;
@@ -249,7 +248,7 @@
     tocData = null;
     card.hidden = true; void card.offsetWidth; card.hidden = false;
     scissors.classList.add("ready", "is-open");
-    hint.textContent = "点剪刀，剪开目录";
+    hint.textContent = "";
   }
   function unpick() {
     if (busy) return;
@@ -260,8 +259,7 @@
   }
 
   function idleHint() {
-    if (!N) return "书架是空的，点右上角放书";
-    return N > K ? "拖着转，后面还有 " + (N - K) + " 本" : HINT_IDLE;
+    return N ? "" : "书架是空的，点右上角放书"; // 平时不显示说明，只有空书架和整理中才提示
   }
   function say(msg) {
     toast.textContent = msg; toast.classList.add("on");
@@ -309,13 +307,13 @@
       });
     }
     toc.hidden = false;
-    hint.textContent = "再点剪刀或 × 合上";
+    hint.textContent = "";
   }
   function closeToc(quiet) {
     if (!toc || toc.hidden) return;
     toc.hidden = true;
     flower.classList.remove("cut");
-    hint.textContent = picked === null ? idleHint() : "点剪刀，剪开目录";
+    hint.textContent = picked === null ? idleHint() : "";
     if (!quiet && !calm) { flower.classList.add("regrow"); setTimeout(function () { flower.classList.remove("regrow"); }, 500); }
   }
 

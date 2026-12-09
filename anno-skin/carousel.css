@@ -28,7 +28,7 @@ body.cz-on .night-toggle{display:none}
 .cz-turn.prev{left:6px}.cz-turn.next{right:6px}
 .cz-turn[hidden]{display:none}
 
-.cz-prop{position:absolute;right:0;bottom:92px;z-index:5;height:min(31%,260px);pointer-events:none;
+.cz-prop{position:absolute;left:61%;bottom:10px;translate:-50% 0;z-index:5;height:min(31%,260px);pointer-events:none;
   filter:drop-shadow(0 0 16px rgba(185,167,255,.5));animation:cz-sway 6s ease-in-out infinite;transform-origin:50% 100%}
 .cz-prop img{height:100%;display:block}
 @keyframes cz-sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
@@ -55,7 +55,7 @@ body.cz-on .night-toggle{display:none}
 .cz-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--lilac),var(--pink))}
 .cz-counts{display:flex;gap:16px;margin:10px 0 12px;font-size:13px;font-variant-numeric:tabular-nums}
 .cz-counts span{display:inline-flex;align-items:center;gap:6px}
-.cz-dot{width:10px;height:10px;border-radius:50%}.cz-dot.amo{background:#58b79a}.cz-dot.luc{background:#d99a3a}
+.cz-dot{width:10px;height:10px;border-radius:50%}.cz-dot.amo{background:#e87bb0}.cz-dot.luc{background:#d99a3a}
 .cz-row{display:flex;gap:10px}
 .cz-row button{flex:1;padding:10px 12px;border-radius:999px;cursor:pointer;font-size:14px}
 .cz-row .cz-primary{flex:1.4;border:0;background:var(--ink);color:var(--moon)}
@@ -82,6 +82,7 @@ body.cz-on .night-toggle{display:none}
 @keyframes cz-nope{0%,100%{translate:0}25%{translate:-6px}75%{translate:6px}}
 .cz-spark{position:absolute;z-index:660;font-size:18px;line-height:1;pointer-events:none;animation:cz-spark .6s ease-out forwards}
 @keyframes cz-spark{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3)}}
+.cz-hint:empty{display:none}
 .cz-hint{position:absolute;left:94px;right:98px;bottom:26px;z-index:630;margin:0;padding:6px 10px;border-radius:14px;background:rgba(23,18,60,.72);
   text-align:center;font-size:13px;line-height:1.5;color:var(--moon)}
 
